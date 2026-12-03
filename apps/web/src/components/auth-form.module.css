@@ -1,0 +1,137 @@
+.intro { margin-bottom: 24px; text-align: center; }
+:global(.auth-page) .intro h1 {
+  margin: 0 0 8px;
+  /* --family-serif is resolved on :root, above the element that defines the Newsreader variable. */
+  font-family: var(--font-newsreader), Newsreader, Georgia, serif;
+  font-size: clamp(2.3rem, 5vw, 3rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  color: var(--text);
+}
+:global(.auth-page) .intro p { margin: 0; color: var(--family-muted); font-size: 1.05rem; line-height: 1.5; }
+
+/* Account type: segmented control. Same height on both routes, so nothing shifts on switch. */
+.segment {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+.segment a {
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  padding: 0 8px;
+  border-radius: 10px;
+  color: var(--family-muted);
+  font-size: .95rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color .15s ease, color .15s ease;
+}
+.segment a:hover { color: var(--text); text-decoration: none; }
+.segment a[aria-current="page"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(23 54 40 / 10%), 0 0 0 1px var(--border); }
+
+.card {
+  padding: clamp(20px, 4vw, 28px);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 1px 0 rgb(23 54 40 / 4%), 0 18px 44px -22px rgb(23 54 40 / 28%);
+}
+.card > :first-child { margin-top: 0; }
+
+/* Terms sit inside the card as a quiet row, not a second bordered box. */
+.card .terms {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.card > :global(*:last-child) { margin-bottom: 0; }
+
+.loading { margin: 0; padding: 24px 0; color: var(--family-muted); text-align: center; }
+
+.termsGate {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 0 16px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  color: var(--family-muted);
+}
+.termsGate p { margin: 0; }
+
+.signedIn { display: grid; justify-items: center; gap: 10px; padding: 8px 0; text-align: center; }
+.signedIn svg { color: var(--accent); }
+:global(.auth-page) .signedIn h2 { margin: 0; font-size: 1.3rem; }
+:global(.auth-page) .signedIn p { margin: 0 0 8px; color: var(--family-muted); }
+
+.demoWorkspaces { display: grid; gap: 10px; }
+:global(.auth-page) .demoWorkspaces p { margin: 0 0 6px; color: var(--family-muted); text-align: center; }
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 20px 0;
+  color: var(--family-muted);
+  font-size: .88rem;
+}
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+/* The quick path for visitors who just want to look around. */
+.demo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-2);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.demo:hover { border-color: var(--accent); background: var(--surface); text-decoration: none; }
+.demo:hover .demoArrow { transform: translateX(2px); }
+.demoIcon {
+  display: grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--highlight);
+  color: var(--highlight-ink);
+}
+.demoText { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.demoText strong { font-size: 1rem; }
+.demoText span { color: var(--family-muted); font-size: .9rem; line-height: 1.4; }
+.demoArrow { flex: none; color: var(--accent); transition: transform .15s ease; }
+
+.privacy {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  margin: 24px 0 0;
+  color: var(--family-muted);
+  font-size: .88rem;
+  line-height: 1.5;
+  text-align: center;
+}
+.privacy svg { flex: none; margin-top: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .segment a, .demo, .demoArrow { transition: none; }
+}

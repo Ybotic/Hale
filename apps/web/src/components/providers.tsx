@@ -8,7 +8,7 @@ import { demoCareRecords, demoSpace, DEMO_TODAY } from "@hale/contracts/demo";
 import { localDate } from "@hale/contracts/time";
 import { type FamilyProfile, type PatientInfo } from "@/lib/api";
 import { ApiClientError, apiPath, apiRequest, useApiQuery } from "@/lib/api-client";
-import { ArrowRight, Leaf, RefreshCw, ShieldCheck } from "lucide-react";
+import { ArrowRight, Eye, Leaf, RefreshCw, ShieldCheck } from "lucide-react";
 import { appMode } from "@/lib/app-mode";
 import { Button } from "./ui/button";
 import { SwitchField } from "./ui/switch";
@@ -37,7 +37,7 @@ export function useWorkspace() {
   return value;
 }
 
-function DemoProvider({ children }: { children: ReactNode }) {
+function DemoProvider({ children, guest = false }: { children: ReactNode; guest?: boolean }) {
   const [space, setSpace] = useState<PatientSpace>(demoSpace);
   const [careRecords, setCareRecords] = useState<CareRecord[]>(demoCareRecords);
   return <WorkspaceContext.Provider value={{
@@ -46,11 +46,24 @@ function DemoProvider({ children }: { children: ReactNode }) {
     selectPatient: () => {},
     deleteConversation: async (id) => setSpace((current) => ({ ...current, conversations: current.conversations.filter((item) => item.id !== id), memories: current.memories.filter((item) => item.conversationId !== id) })),
     resetDemo: () => { setSpace(demoSpace); setCareRecords(demoCareRecords); },
-    account: <Link href="/login" className="avatar avatar-ink" aria-label="Account and sign in" title="Monica Geller · family profile">MG</Link>,
+    account: guest
+      ? <a href="/demo/exit" className="avatar avatar-ink" aria-label="Leave the demo" title="Leave the demo">MG</a>
+      : <Link href="/login" className="avatar avatar-ink" aria-label="Account and sign in" title="Monica Geller · family profile">MG</Link>,
     beginSession: async () => crypto.randomUUID(),
     setSessionState: async () => {},
     uploadSegment: async () => { throw new Error("This recording stays on this device and is not uploaded or transcribed."); },
-  }}>{children}</WorkspaceContext.Provider>;
+  }}>{guest && <GuestDemoBar />}{children}</WorkspaceContext.Provider>;
+}
+
+// Shown to visitors exploring without an account, so it's always clear the data is made up.
+function GuestDemoBar() {
+  return <div className="guest-demo-bar" role="note">
+    <p><Eye aria-hidden size={16} /><span>You’re exploring a demo with a fictional family.</span></p>
+    <nav aria-label="Demo">
+      <a href="/demo/exit?to=signup" className="guest-demo-cta">Create your own space</a>
+      <a href="/demo/exit">Leave demo</a>
+    </nav>
+  </div>;
 }
 
 function LiveSpace({ patientId, patients, selectPatient, children }: { patientId: string; patients: PatientInfo[]; selectPatient: (id: string) => void; children: ReactNode }) {
@@ -138,7 +151,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
 }
 
 // Public auth/onboarding routes need identity/backend providers, not a patient workspace.
-export function WorkspaceProvider({ children }: { children: ReactNode }) {
+// `guest` (the /demo cookie) swaps in the fictional workspace for visitors without an account.
+export function WorkspaceProvider({ children, guest = false }: { children: ReactNode; guest?: boolean }) {
   if (appMode !== "live") return children;
+  if (guest) return <DemoProvider guest>{children}</DemoProvider>;
   return <LiveGate>{children}</LiveGate>;
 }

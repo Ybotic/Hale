@@ -7602,17 +7602,13 @@ mark { background: var(--highlight); color: var(--highlight-ink); border-radius:
   font-weight: 600;
 }
 
-/* Sign-in story panel: same deep forest as the landing page's closing block. */
-html:not([data-theme^="high-contrast"]) .auth-page .auth-story {
-  --story-ink: #EAF2EC;
-  --story-soft: #B5CDBE;
-  background: #183A2B;
-  border-right-color: transparent;
-  color: var(--story-ink);
+/* Guest demo bar: visitors exploring /demo without an account. */
+.guest-demo-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 20px;
+  padding: 10px 16px; background: var(--highlight); color: var(--highlight-ink); font-size: .92rem;
 }
-html:not([data-theme^="high-contrast"]) .auth-page .auth-story :is(h2, .wordmark, .auth-memory p, .mono) { color: var(--story-ink); }
-html:not([data-theme^="high-contrast"]) .auth-page .auth-story :is(.eyebrow, .auth-story-body > p, .auth-memory-caption, .auth-story-footer, h2 span, .wordmark svg, .auth-memory-icon) { color: var(--story-soft); }
-html:not([data-theme^="high-contrast"]) .auth-page .auth-story .auth-memory p { font-family: var(--family-serif-italic); font-style: italic; }
-html:not([data-theme^="high-contrast"]) .auth-page .auth-story .auth-wave i { background: var(--highlight); opacity: .9; }
-html[data-theme="dark"] .auth-page .auth-story { background: #16241D; }
-html[data-theme="dark"] .auth-page .auth-story .auth-wave i { background: #F6CB5A; opacity: .7; }
+.guest-demo-bar p { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-weight: 500; }
+.guest-demo-bar nav { display: flex; align-items: center; gap: 16px; }
+.guest-demo-bar a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .18em; }
+.guest-demo-bar a.guest-demo-cta { padding: 4px 12px; border-radius: 999px; background: var(--highlight-ink); color: var(--highlight); text-decoration: none; }
+html[data-theme="dark"] .guest-demo-bar a.guest-demo-cta { color: #183A2B; }

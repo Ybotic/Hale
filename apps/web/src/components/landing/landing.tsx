@@ -6,9 +6,16 @@ import styles from "./landing.module.css";
 
 type Cta = { href: string; label: string };
 
+// In live mode /demo is a route handler (sets the guest cookie), so CTAs pointing at it use a
+// plain anchor rather than <Link>, which could prefetch it.
+function CtaLink({ cta, className }: { cta: Cta; className: string }) {
+  return cta.href.startsWith("/demo") ? <a href={cta.href} className={className}>{cta.label}</a> : <Link href={cta.href} className={className}>{cta.label}</Link>;
+}
+
 export function Landing({ demo }: { demo: boolean }) {
-  const primary: Cta = demo ? { href: "/family/overview", label: "Open the demo" } : { href: "/signup", label: "Create your space" };
-  const secondary: Cta = demo ? { href: "/patient/today", label: "See the patient view" } : { href: "/login", label: "Log in" };
+  // Most visitors arrive from a link and want to see the product, so the demo leads in both modes.
+  const primary: Cta = demo ? { href: "/family/overview", label: "Explore the demo" } : { href: "/demo", label: "Explore the demo" };
+  const secondary: Cta = demo ? { href: "/patient/today", label: "See the patient view" } : { href: "/signup", label: "Create your space" };
 
   return (
     <div className={`${styles.page} ${familyEditorialFonts}`}>
@@ -23,7 +30,7 @@ export function Landing({ demo }: { demo: boolean }) {
         </nav>
         <div className={styles.navActions}>
           {!demo && <Link href="/login" className={styles.navLogin}>Log in</Link>}
-          <Link href={primary.href} className={styles.btnSmall}>{demo ? "Open the demo" : "Get started"}</Link>
+          <CtaLink cta={primary} className={styles.btnSmall} />
         </div>
       </header>
 
@@ -36,10 +43,10 @@ export function Landing({ demo }: { demo: boolean }) {
               It turns them into notes your whole family can come back to.
             </p>
             <div className={styles.ctaRow}>
-              <Link href={primary.href} className={styles.btn}>{primary.label}</Link>
-              <Link href={secondary.href} className={styles.btnGhost}>{secondary.label}</Link>
+              <CtaLink cta={primary} className={styles.btn} />
+              <CtaLink cta={secondary} className={styles.btnGhost} />
             </div>
-            <p className={styles.fine}>Made for people living with memory loss, and the families who help them.</p>
+            <p className={styles.fine}>{demo ? "Made for people living with memory loss, and the families who help them." : "The demo needs no account. It opens a fictional family’s dashboard."}</p>
           </div>
           <div className={styles.heroDemo}>
             <TranscriptDemo />
@@ -120,8 +127,8 @@ export function Landing({ demo }: { demo: boolean }) {
           <q className={styles.closingQuote}>We should do this more often.</q>
           <h2 id="closing-title" className={styles.closingTitle}>Start with one conversation.</h2>
           <div className={styles.ctaRow}>
-            <Link href={primary.href} className={styles.btnLight}>{primary.label}</Link>
-            <Link href={secondary.href} className={styles.btnGhostLight}>{secondary.label}</Link>
+            <CtaLink cta={primary} className={styles.btnLight} />
+            <CtaLink cta={secondary} className={styles.btnGhostLight} />
           </div>
         </section>
       </main>
