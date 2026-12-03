@@ -39,8 +39,8 @@ export function Landing({ demo }: { demo: boolean }) {
           <div className={styles.heroCopy}>
             <h1 id="hero-title" className={styles.heroTitle}>For the conversations you’ll want to remember.</h1>
             <p className={styles.lede}>
-              Hale records the moments you choose, like a doctor’s visit, a Sunday phone call, or lunch with your sister.
-              It turns them into notes your whole family can come back to.
+              Hale listens quietly in the background and keeps only your voice, from a doctor’s visit to a Sunday phone call.
+              It turns what you say into notes your whole family can come back to, and flags early signs worth a closer look.
             </p>
             <div className={styles.ctaRow}>
               <CtaLink cta={primary} className={styles.btn} />
@@ -59,20 +59,20 @@ export function Landing({ demo }: { demo: boolean }) {
             <li>
               <span className={styles.stepNum} aria-hidden>1</span>
               <Mic className={styles.stepIcon} size={22} aria-hidden />
-              <h3>Press record when it matters</h3>
-              <p>One big button on the phone. Nothing is recorded until someone presses it, and everyone in the room should know it’s on.</p>
+              <h3>Hale listens for your voice</h3>
+              <p>Like “Hey Siri,” Hale listens quietly in the background. It keeps only speech that matches your voice profile and lets everything else go.</p>
             </li>
             <li>
               <span className={styles.stepNum} aria-hidden>2</span>
               <BookOpenText className={styles.stepIcon} size={22} aria-hidden />
-              <h3>Hale writes it down</h3>
-              <p>You get a transcript of who said what. Hale pulls out appointments, plans, and things that happened, each linked to the moment it was said.</p>
+              <h3>Hale writes it down and watches for flags</h3>
+              <p>You get a transcript of what you said. Hale pulls out appointments and plans, and flags signs like repeated questions or forgotten events that can point to amnesia or other conditions, each linked to the moment it was said.</p>
             </li>
             <li>
               <span className={styles.stepNum} aria-hidden>3</span>
               <Search className={styles.stepIcon} size={22} aria-hidden />
               <h3>Come back to it</h3>
-              <p>Browse the day on a calendar, read past conversations, or just ask. Every answer shows where it came from.</p>
+              <p>Browse the day on a calendar, read past conversations, or just ask. Every week, Hale puts together a report your doctor can use to spot early signs of amnesia.</p>
             </li>
           </ol>
         </section>
@@ -97,7 +97,7 @@ export function Landing({ demo }: { demo: boolean }) {
             <h3 className={styles.sideTitle}>For the person remembering</h3>
             <p className={styles.sideLede}>A calm phone screen with large buttons, readable type, and a voice you can talk to.</p>
             <ul className={styles.ticks}>
-              <li><Mic size={18} aria-hidden />Start a recording in one tap</li>
+              <li><Mic size={18} aria-hidden />Set up your voice profile once, then just talk</li>
               <li><HeartHandshake size={18} aria-hidden />A short “today” page of what happened and who was there</li>
               <li><Pill size={18} aria-hidden />Medication and appointment reminders on the Home Screen</li>
             </ul>
@@ -108,7 +108,7 @@ export function Landing({ demo }: { demo: boolean }) {
             <ul className={styles.ticks}>
               <li><CalendarDays size={18} aria-hidden />A calendar of conversations, visits, and appointments</li>
               <li><Users size={18} aria-hidden />Invite siblings and carers with exactly the access they need</li>
-              <li><BookOpenText size={18} aria-hidden />A weekly summary to print or bring to the doctor</li>
+              <li><BookOpenText size={18} aria-hidden />Weekly reports that help doctors spot signs of memory loss over time</li>
             </ul>
           </article>
         </section>
@@ -116,10 +116,10 @@ export function Landing({ demo }: { demo: boolean }) {
         <section id="privacy" className={styles.privacy} aria-labelledby="privacy-title">
           <h2 id="privacy-title" className={styles.sectionTitle}>The patient stays in charge.</h2>
           <ul className={styles.promises}>
-            <li><Mic size={20} aria-hidden /><div><h3>Recording is always a choice</h3><p>Hale never listens in the background. It only records after someone presses the button.</p></div></li>
+            <li><Mic size={20} aria-hidden /><div><h3>Only your voice is kept</h3><p>Hale listens in the background, but it only keeps speech that matches your voice profile. Other voices in the room are discarded.</p></div></li>
             <li><UserRoundCheck size={20} aria-hidden /><div><h3>Sharing is by invitation</h3><p>Family members only see what the patient’s space allows. Access can be removed at any time.</p></div></li>
             <li><Trash2 size={20} aria-hidden /><div><h3>Audio deletes itself</h3><p>Raw recordings are removed after seven days. The notes and transcript stay; the sound doesn’t.</p></div></li>
-            <li><LockKeyhole size={20} aria-hidden /><div><h3>A memory aid, not a doctor</h3><p>Hale helps you remember what was said. It doesn’t diagnose, treat, or give medical advice.</p></div></li>
+            <li><LockKeyhole size={20} aria-hidden /><div><h3>A memory aid, not a doctor</h3><p>Hale flags patterns worth raising with a doctor. It doesn’t diagnose, treat, or give medical advice.</p></div></li>
           </ul>
         </section>
 
