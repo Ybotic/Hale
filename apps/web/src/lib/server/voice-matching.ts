@@ -1,5 +1,6 @@
 import "server-only";
 import { BackendError, getDb, isUuid, readJson, requireMember } from "./db";
+import { workerOnline as isWorkerOnline } from "./processing-policy";
 
 const MATCHING_POLICY = "speaker-identification-2026-10-16-v1";
 
@@ -22,7 +23,7 @@ async function getVoiceMatching(subject: string, request: Request) {
     FROM worker_heartbeats ORDER BY last_seen DESC LIMIT 1`;
   const worker = workerRows[0];
   const lastSeen = worker?.last_seen ? Number(worker.last_seen) : null;
-  const workerOnline = lastSeen !== null && Date.now() - lastSeen < 45_000;
+  const workerOnline = isWorkerOnline(lastSeen);
   const profiles = rows.map((row) => ({
     personId: String(row.person_id),
     name: String(row.name),

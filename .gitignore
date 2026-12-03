@@ -23,3 +23,6 @@ test-results/
 playwright-report/
 .next-e2e/
 .vercel
+
+# Local embedded Postgres data (bun run db:local)
+.data/

@@ -18,6 +18,8 @@
     "dev": "bun run dev:web",
     "dev:web": "bun run --cwd apps/web dev",
     "worker": "bun run --cwd apps/web worker",
+    "db:local": "bun run --cwd apps/web db:local",
+    "db:migrate": "bun run --cwd apps/web db:migrate",
     "build": "bun run --cwd apps/web build",
     "lint": "bun run --cwd apps/web lint",
     "typecheck": "bun run --cwd apps/web typecheck",

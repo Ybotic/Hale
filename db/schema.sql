@@ -1,5 +1,5 @@
--- Hale's TigerData schema. TigerData is PostgreSQL-compatible; run with:
--- psql "$TIGERDATA_DATABASE_URL" -f db/schema.sql
+-- Hale's PostgreSQL schema (idempotent). Apply with `bun run db:migrate`,
+-- or `psql "$DATABASE_URL" -f db/schema.sql`. `bun run db:local` applies it automatically.
 
 CREATE TABLE IF NOT EXISTS patients (
   id UUID PRIMARY KEY,

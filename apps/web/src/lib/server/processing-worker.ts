@@ -1,4 +1,5 @@
 import "server-only";
+import { databaseUrl } from "../database-url";
 import { createHash, randomBytes } from "node:crypto";
 import { RECORDING_CONSENT_POLICY_VERSION, type TranscriptTurn } from "@hale/contracts";
 import { localDate } from "@hale/contracts/time";
@@ -478,12 +479,39 @@ async function runDailySummary() {
   return true;
 }
 
-export async function runWorker(signal?: AbortSignal) {
-  if (!process.env.TIGERDATA_DATABASE_URL) throw new Error("TIGERDATA_DATABASE_URL is required for the worker.");
+function assertWorkerConfiguration() {
+  if (!databaseUrl()) throw new Error("DATABASE_URL is required for the worker.");
   if (!localGpuEnabled() && !process.env.OPENROUTER_API_KEY) throw new Error("OPENROUTER_API_KEY is required for hosted transcription. Set LOCAL_WHISPER_GPU=true to transcribe with the local GPU runtime.");
   if (!transcriptionOnly() && !process.env.PYANNOTE_API_KEY) throw new Error("PYANNOTE_API_KEY is required for diarization. Set TRANSCRIPTION_ONLY=true to produce transcripts with unnamed speakers instead.");
   if (!transcriptionOnly() && !deploymentVoiceOrigin(process.env.APP_ORIGIN, process.env.VERCEL_URL)) throw new Error("Set APP_ORIGIN to the public HTTPS web-app origin so pyannote can fetch recording audio.");
   if (process.env.BACKBOARD_PROCESSING_ENABLED === "true" && !process.env.BACKBOARD_API_KEY) throw new Error("BACKBOARD_API_KEY is required when BACKBOARD_PROCESSING_ENABLED=true.");
+}
+
+const SCHEDULED_WORKER_ID = "scheduled";
+
+// One bounded pass of the worker loop for serverless schedulers (Vercel cron). Every step claims work
+// with database leases, so an interrupted pass is retried by the next one.
+export async function runWorkerTick(budgetMs: number) {
+  assertWorkerConfiguration();
+  const deadline = nowMs() + budgetMs;
+  const result = { audioSteps: 0, summaries: 0, remindersFailed: false };
+  await updateWorkerHeartbeat(SCHEDULED_WORKER_ID);
+  await dispatchDueCareReminders().catch(() => { result.remindersFailed = true; console.error("Hale reminder scheduler failed"); });
+  await queueMissingDailySummaries();
+  await failAudioUnavailable();
+  while (nowMs() < deadline) {
+    const didAudio = await processNextAudioJob();
+    const didSummary = await runDailySummary();
+    if (didAudio) result.audioSteps += 1;
+    if (didSummary) result.summaries += 1;
+    if (!didAudio && !didSummary) break;
+  }
+  await updateWorkerHeartbeat(SCHEDULED_WORKER_ID);
+  return result;
+}
+
+export async function runWorker(signal?: AbortSignal) {
+  assertWorkerConfiguration();
   const workerId = crypto.randomUUID();
   await updateWorkerHeartbeat(workerId);
   const heartbeat = setInterval(() => { void updateWorkerHeartbeat(workerId).catch(() => {}); }, 10_000);

@@ -1,9 +1,10 @@
 import "server-only";
 import postgres from "postgres";
 import { RECORDING_CONSENT_POLICY_VERSION } from "@hale/contracts";
+import { databaseSsl, databaseUrl } from "../database-url";
 
 type SqlClient = ReturnType<typeof postgres>;
-const globalForDb = globalThis as typeof globalThis & { haleTigerSql?: SqlClient };
+const globalForDb = globalThis as typeof globalThis & { haleSql?: SqlClient };
 
 export class BackendError extends Error {
   constructor(message: string, readonly status = 400) {
@@ -13,18 +14,18 @@ export class BackendError extends Error {
 }
 
 export function getDb(): SqlClient {
-  const url = process.env.TIGERDATA_DATABASE_URL;
+  const url = databaseUrl();
   if (!url) throw new BackendError("Private memory storage is not available right now.", 503);
-  if (!globalForDb.haleTigerSql) {
-    globalForDb.haleTigerSql = postgres(url, {
-      ssl: "require",
+  if (!globalForDb.haleSql) {
+    globalForDb.haleSql = postgres(url, {
+      ssl: databaseSsl(url),
       max: 10,
       idle_timeout: 20,
       connect_timeout: 10,
       prepare: false,
     });
   }
-  return globalForDb.haleTigerSql;
+  return globalForDb.haleSql;
 }
 
 export async function requireUserId(): Promise<string> {

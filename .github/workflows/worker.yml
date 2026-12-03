@@ -1,0 +1,28 @@
+# Runs one bounded pass of the Hale processing worker (transcription, summaries, reminders).
+# Vercel Hobby only allows daily crons, so GitHub's scheduler drives the frequent passes.
+# Requires repository secret HALE_CRON_SECRET (same value as CRON_SECRET in Vercel).
+name: Hale worker
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: hale-worker
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Run one worker pass
+        env:
+          CRON_SECRET: ${{ secrets.HALE_CRON_SECRET }}
+          WORKER_URL: ${{ vars.HALE_WORKER_URL || 'https://haleai.vercel.app/api/cron/worker' }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "HALE_CRON_SECRET is not set"; exit 1; fi
+          curl --fail-with-body -sS --max-time 320 -H "Authorization: Bearer $CRON_SECRET" "$WORKER_URL"

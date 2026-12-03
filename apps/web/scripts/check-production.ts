@@ -4,7 +4,7 @@ import { deploymentErrors } from "../src/lib/deployment";
 loadEnvConfig(process.cwd(), false);
 const errors = deploymentErrors({
   NEXT_PUBLIC_APP_MODE: process.env.NEXT_PUBLIC_APP_MODE,
-  TIGERDATA_DATABASE_URL: process.env.TIGERDATA_DATABASE_URL,
+  DATABASE_URL: process.env.DATABASE_URL || process.env.TIGERDATA_DATABASE_URL,
   BACKBOARD_API_KEY: process.env.BACKBOARD_API_KEY,
   NESSIE_API_KEY: process.env.NESSIE_API_KEY,
   OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,

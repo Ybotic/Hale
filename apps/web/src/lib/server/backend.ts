@@ -13,6 +13,7 @@ import { handleNessieRoute } from "./nessie-routes";
 import { handleCareRoute } from "./care-routes";
 import { handleVoiceAgentRoute } from "./voice-agent";
 import { handleVoiceMatchingRoute } from "./voice-matching";
+import { workerOnline as isWorkerOnline } from "./processing-policy";
 import { deploymentVoiceOrigin, voiceConfigurationMessage } from "../voice-origin-policy";
 import { conversationTitleFromTranscript } from "../conversation-title";
 import { buildWeeklyConversationPdf } from "../weekly-conversation-pdf";
@@ -539,7 +540,7 @@ async function processingStatus(request: Request, subject: string) {
     JOIN family_profiles f ON f.subject = p.subject AND f.voice_state = 'enrolled'
     WHERE p.patient_id = ${patientId}::uuid AND p.subject IS NOT NULL AND p.enrollment = 'enrolled'
       AND f.voiceprint IS NOT NULL`;
-  const workerOnline = lastSeen !== null && Date.now() - lastSeen < 45_000;
+  const workerOnline = isWorkerOnline(lastSeen);
   return Response.json({
     state: String(row.job_state),
     conversationState: String(row.state),
