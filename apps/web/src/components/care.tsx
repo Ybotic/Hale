@@ -45,9 +45,9 @@ export function CareView({ patient = false }: { patient?: boolean }) {
 
   return <PageScrollReveal>
     <PageIntro
-      eyebrow="Support for the everyday"
+      eyebrow=""
       title={<>A little help,<br /><span className="heading-light">for what’s next.</span></>}
-      description={patient ? "Rides, appointments, medication records, and care details, all within reach." : "Appointments, medication records, and family-coordinated care costs. Always with your say-so."}
+      description={patient ? "" : ""}
       className="care-page-intro"
     />
     <Tabs value={tab} onValueChange={(value) => { if (value) setTab(value); }} className="care-layout">
