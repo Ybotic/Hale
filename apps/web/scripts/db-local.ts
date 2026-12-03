@@ -4,13 +4,14 @@
 //   bun run db:local
 //   DATABASE_URL=postgres://hale:hale@127.0.0.1:54329/hale
 import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import EmbeddedPostgres from "embedded-postgres";
 import postgres from "postgres";
 import { applySchema } from "./db-migrate";
 
 const port = Number(process.env.LOCAL_DB_PORT ?? 54329);
-const dataDir = resolve(import.meta.dir, "../../../.data/postgres");
+const dataDir = resolve(dirname(fileURLToPath(import.meta.url)), "../../../.data/postgres");
 const credentials = { user: "hale", password: "hale" };
 const database = "hale";
 const url = `postgres://${credentials.user}:${credentials.password}@127.0.0.1:${port}/${database}`;

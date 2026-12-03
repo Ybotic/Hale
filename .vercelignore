@@ -14,3 +14,15 @@ playwright-report
 **/.env*
 .vercel
 **/.vercel
+
+# Local-only: Python envs, embedded Postgres data, agent config, design artifacts
+.venv
+**/.venv
+.data
+.claude
+.opencode
+.github
+reference
+mockup
+docs
+plan.md

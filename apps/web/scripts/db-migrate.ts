@@ -2,12 +2,14 @@
 //
 //   bun run db:migrate
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { loadEnvConfig } from "@next/env";
 import postgres from "postgres";
 import { databaseSsl, databaseUrl } from "../src/lib/database-url";
 
-const schemaPath = resolve(import.meta.dir, "../../../db/schema.sql");
+const scriptDir = dirname(fileURLToPath(import.meta.url));
+const schemaPath = resolve(scriptDir, "../../../db/schema.sql");
 
 export async function applySchema(url: string) {
   const sql = postgres(url, { ssl: databaseSsl(url), max: 1, onnotice: () => {} });
@@ -20,8 +22,8 @@ export async function applySchema(url: string) {
   }
 }
 
-if (import.meta.main) {
-  loadEnvConfig(resolve(import.meta.dir, ".."), true);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  loadEnvConfig(resolve(scriptDir, ".."), true);
   const url = databaseUrl();
   if (!url) {
     console.error("Set DATABASE_URL first (see apps/web/.env.example).");
