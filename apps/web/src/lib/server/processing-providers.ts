@@ -77,7 +77,8 @@ export async function transcribeLocalGpuAudio(input: {
   const extension = input.mimeType.includes("mp4") ? ".m4a" : input.mimeType.includes("ogg") ? ".ogg" : input.mimeType.includes("wav") ? ".wav" : input.mimeType.includes("mpeg") ? ".mp3" : ".webm";
   const env = { ...localGpuEnvironment(python), HALE_AUDIO_SUFFIX: extension };
   return await new Promise((resolve, reject) => {
-    const process = spawn(python, [scriptPath], { env, stdio: ["pipe", "pipe", "pipe"] });
+    // Local-GPU only; never runs on Vercel, so keep it out of serverless file tracing.
+    const process = spawn(/*turbopackIgnore: true*/ python, [scriptPath], { env, stdio: ["pipe", "pipe", "pipe"] });
     const stdout: Buffer[] = [];
     let stdoutLength = 0;
     const timeout = setTimeout(() => process.kill("SIGKILL"), 240_000);
