@@ -7553,3 +7553,66 @@ html[data-theme^="high-contrast"] .patient-app .patient-today-screen .patient-qu
     width: 100%;
   }
 }
+
+/* ==========================================================================
+   Hale refresh — semantic color, readable labels, marigold highlight.
+   Kept as one trailing layer so it can be tuned or reverted in one place.
+   ========================================================================== */
+
+/* Light theme: muted/warning/danger previously equalled --text, so errors and
+   secondary copy were indistinguishable from body text. Dark and high-contrast
+   themes keep their own values (their selectors are more specific than :root). */
+:root {
+  --muted: #4D6A5A;
+  --warning: #8A5A00;
+  --danger: #A8372B;
+  --highlight: #F6CB5A;
+  --highlight-ink: #173628;
+}
+html[data-theme="dark"] { --highlight: rgb(246 203 90 / 32%); --highlight-ink: #FFF3CF; }
+html[data-theme^="high-contrast"] { --highlight: #FFD75E; --highlight-ink: #000000; }
+
+::selection { background: var(--highlight); color: var(--highlight-ink); }
+mark { background: var(--highlight); color: var(--highlight-ink); border-radius: 3px; padding: 0 .12em; }
+
+/* Labels: tracked monospace capitals are hard to read for older eyes. Use
+   sentence-case sans at a legible size everywhere the app used that treatment. */
+:is(
+  .family-app .eyebrow, .auth-page .eyebrow, .family-editorial-dialog .eyebrow,
+  .family-app .memory-type, .family-app .neutral-pill,
+  .patient-app .eyebrow:not(.recorder-card *), .patient-app .page-intro .eyebrow,
+  .patient-app .patient-today-screen .patient-greeting-eyebrow,
+  .patient-app .patient-today-screen .patient-greeting .eyebrow,
+  .patient-app .patient-today-screen .patient-memory-kind,
+  .patient-app .patient-today-screen .patient-memory-meta,
+  .patient-app .patient-today-screen .patient-conversation-meta,
+  .patient-app .patient-today-screen .patient-conversation-meta .status-pill,
+  .patient-app .patient-today-screen .patient-memory-source,
+  .patient-app .patient-today-screen .patient-conversation-people,
+  .patient-app :is(.memory-type, .neutral-pill, .scope-pill),
+  .patient-app .appearance-control-group h3,
+  .patient-app .memory-kind-pill, .patient-app .patient-memory-kind, .patient-app .patient-memory-source,
+  .patient-app .memory-card .memory-source,
+  .patient-app .settings-rows dt
+) {
+  font-family: var(--family-sans, var(--font-sans));
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: max(.84rem, 13px);
+  font-weight: 600;
+}
+
+/* Sign-in story panel: same deep forest as the landing page's closing block. */
+html:not([data-theme^="high-contrast"]) .auth-page .auth-story {
+  --story-ink: #EAF2EC;
+  --story-soft: #B5CDBE;
+  background: #183A2B;
+  border-right-color: transparent;
+  color: var(--story-ink);
+}
+html:not([data-theme^="high-contrast"]) .auth-page .auth-story :is(h2, .wordmark, .auth-memory p, .mono) { color: var(--story-ink); }
+html:not([data-theme^="high-contrast"]) .auth-page .auth-story :is(.eyebrow, .auth-story-body > p, .auth-memory-caption, .auth-story-footer, h2 span, .wordmark svg, .auth-memory-icon) { color: var(--story-soft); }
+html:not([data-theme^="high-contrast"]) .auth-page .auth-story .auth-memory p { font-family: var(--family-serif-italic); font-style: italic; }
+html:not([data-theme^="high-contrast"]) .auth-page .auth-story .auth-wave i { background: var(--highlight); opacity: .9; }
+html[data-theme="dark"] .auth-page .auth-story { background: #16241D; }
+html[data-theme="dark"] .auth-page .auth-story .auth-wave i { background: #F6CB5A; opacity: .7; }

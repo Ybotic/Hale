@@ -9,42 +9,49 @@
   padding-bottom: clamp(1rem, 2vw, 1.5rem);
 }
 
+/* Day ledger: one strip with hairline dividers instead of four floating cards. */
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: .75rem;
+  border: 1px solid var(--family-hairline);
+  border-radius: var(--family-radius-panel);
+  background: var(--surface);
+  box-shadow: var(--family-shadow-card);
+  overflow: hidden;
 }
 
 .stat {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  min-height: 6.5rem;
-  align-content: space-between;
-  gap: .4rem;
-  border: 1px solid var(--family-hairline);
-  border-radius: var(--family-radius-card);
-  padding: 1rem 1.1rem;
-  background: var(--surface);
-  box-shadow: var(--family-shadow-card);
-  transition: border-color 160ms ease, background-color 160ms ease;
+  gap: .15rem;
+  padding: 1.15rem 1.4rem 1.2rem;
+  border-left: 1px solid var(--family-hairline);
+  transition: background-color 160ms ease;
+}
+
+.stat:first-child {
+  border-left: 0;
 }
 
 .stat > span {
-  color: var(--muted);
-  font-size: .88rem;
+  order: 2;
+  color: var(--family-muted);
+  font-size: .9rem;
   font-weight: 500;
 }
 
 .stat > strong {
+  order: 1;
   font-family: var(--family-serif);
-  font-size: 1.9rem;
+  font-size: clamp(2.2rem, 3vw, 2.75rem);
   font-weight: 400;
-  line-height: 1.15;
+  line-height: 1.05;
+  letter-spacing: -.02em;
   font-variant-numeric: tabular-nums;
 }
 
 .stat:hover {
-  border-color: var(--accent);
   background: var(--surface-2);
   text-decoration: none;
 }
@@ -461,7 +468,7 @@
   margin-top: .65rem;
 }
 
-:global(html[data-theme^="high-contrast"]) .dashboard .stat,
+:global(html[data-theme^="high-contrast"]) .dashboard .stats,
 :global(html[data-theme^="high-contrast"]) .dashboard .panel,
 :global(html[data-theme^="high-contrast"]) .dashboard .attention,
 :global(html[data-theme^="high-contrast"]) .dashboard .memoryRow {
@@ -504,16 +511,23 @@
 
 @media (max-width: 760px) {
   .stats {
-    gap: .55rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .stat {
-    min-height: 5.7rem;
-    padding: .8rem;
+    padding: .9rem 1rem;
+  }
+
+  .stat:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .stat:nth-child(n + 3) {
+    border-top: 1px solid var(--family-hairline);
   }
 
   .stat > strong {
-    font-size: 1.65rem;
+    font-size: 1.9rem;
   }
 
   .supportGrid,
