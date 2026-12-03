@@ -29,7 +29,7 @@ export function Overview() {
   const calendarStart = shiftDate(calendarMonthStart, -((firstWeekday + 6) % 7));
   const calendarDates = Array.from({ length: 42 }, (_, index) => shiftDate(calendarStart, index));
   const recordedDays = new Set(space.conversations.map((conversation) => localDate(conversation.startedAt, space.timezone)));
-  const quote = mode === "demo" ? conversations.find((conversation) => conversation.id === "garden-lunch")?.turns.find((turn) => turn.id === "lunch-3") : undefined;
+  const quote = mode === "demo" ? conversations.find((conversation) => conversation.id === "sunday-week-plan")?.turns.find((turn) => turn.id === "sunday-4") : undefined;
 
   function changeCalendarMonth(offset: number) {
     const instant = new Date(`${calendarMonthStart}T12:00:00Z`);
@@ -88,7 +88,7 @@ export function Overview() {
         </aside>
       </div>
 
-      <section className={`today-band ${styles.dailyBand}`}><div className="today-quote"><p className="eyebrow">{quote ? "In her own words" : "A gentle reminder"}</p><blockquote>“{quote ? quote.text : "You don’t have to remember everything on your own."}”</blockquote><span className="quote-attribution">{quote ? "Margaret · Today, 12:15 PM · Synthetic transcript" : "Hale keeps a little context close."}</span>{quote && <Link className="text-link" href="/family/conversations/garden-lunch#lunch-3">Read the conversation<ArrowUpRight size={24} /></Link>}</div><div className="today-connections"><p className="eyebrow">Familiar voices</p>{people.length ? people.map((person) => <Link href="/family/people" key={person.id} className="person-mini"><span className={`avatar avatar-${person.color}`}>{person.initials}</span><span><strong>{person.name}</strong><span>{person.relationship} · In today’s recordings</span></span><ArrowUpRight size={24} /></Link>) : <p className="muted">Known speakers will appear after processing and identification.</p>}<p className="small muted">Speaker matches appear when available.</p></div></section>
+      <section className={`today-band ${styles.dailyBand}`}><div className="today-quote"><p className="eyebrow">{quote ? "In Chandler’s words" : "A gentle reminder"}</p><blockquote>“{quote ? quote.text : "You don’t have to remember everything on your own."}”</blockquote><span className="quote-attribution">{quote ? "Chandler · Today, 3:00 PM" : "Hale keeps a little context close."}</span>{quote && <Link className="text-link" href="/family/conversations/sunday-week-plan#sunday-4">Read the conversation<ArrowUpRight size={24} /></Link>}</div><div className="today-connections"><p className="eyebrow">Familiar voices</p>{people.length ? people.map((person) => <Link href="/family/people" key={person.id} className="person-mini"><span className={`avatar avatar-${person.color}`}>{person.initials}</span><span><strong>{person.name}</strong><span>{person.relationship} · In today’s recordings</span></span><ArrowUpRight size={24} /></Link>) : <p className="muted">Known speakers will appear after processing and identification.</p>}<p className="small muted">Speaker matches appear when available.</p></div></section>
 
       <div className={styles.dataGrid}>
         <section className={`${styles.panel} ${styles.featurePanel}`} aria-labelledby="overview-memories-title">

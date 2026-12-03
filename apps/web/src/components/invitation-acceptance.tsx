@@ -40,6 +40,6 @@ function LiveInvitationAcceptance() {
 }
 
 export function InvitationAcceptance() {
-  if (appMode !== "live") return <Gate title="Family invitations need live mode." description="Sign-in and invitation acceptance are disabled in the fictional demo." />;
+  if (appMode !== "live") return <Gate title="Family invitations are unavailable." description="Sign-in and invitation acceptance are unavailable in this workspace." />;
   return <LiveInvitationAcceptance />;
 }

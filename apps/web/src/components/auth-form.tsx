@@ -73,11 +73,11 @@ function LiveAuth({ signup, patient, termsAcceptedAt }: { signup: boolean; patie
 function DemoAccess() {
   return <div className="auth-setup-notice" role="status">
     <FlaskConical aria-hidden size={24} />
-    <h2>Demo account is ready.</h2>
-    <p>Explore seeded fictional conversations, memories, appointments, medication notes, and care costs. Demo changes reset on reload; no live patient records or provider connections are used.</p>
+    <h2>Fictional showcase is ready.</h2>
+    <p>Chandler Bing’s conversations, contacts, appointments, medication notes, care costs, and weekly summary PDF are fictional. Changes reset on reload; no live patient records or provider connections are used.</p>
     <div className="button-group">
-      <Button asChild variant="primary"><Link href="/family/overview">Open family demo<ArrowRight aria-hidden /></Link></Button>
-      <Button asChild variant="secondary"><Link href="/patient/today">Open patient demo<ArrowRight aria-hidden /></Link></Button>
+      <Button asChild variant="primary"><Link href="/family/overview">Open family workspace<ArrowRight aria-hidden /></Link></Button>
+      <Button asChild variant="secondary"><Link href="/patient/today">Open patient workspace<ArrowRight aria-hidden /></Link></Button>
     </div>
   </div>;
 }

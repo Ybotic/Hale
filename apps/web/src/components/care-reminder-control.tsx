@@ -24,7 +24,7 @@ export function CareReminderControl({ patient = false }: { patient?: boolean }) 
   const [problem, setProblem] = useState("");
 
   if (!patient) return null;
-  if (mode === "demo") return <div className="info-strip"><Bell size={17} /><p>Demo reminders are examples only. Enable real notifications in live mode.</p></div>;
+  if (mode === "demo") return <div className="info-strip"><Bell size={17} /><p>Notifications are unavailable in this workspace.</p></div>;
 
   async function enable() {
     setBusy(true); setProblem(""); setMessage("");

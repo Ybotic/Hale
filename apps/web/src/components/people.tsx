@@ -17,7 +17,7 @@ export function PeopleView() {
       return <article className="person-card" key={person.id}>
         <span className={`avatar avatar-large avatar-${person.color}`}>{person.initials}</span>
         <h2>{person.name}</h2><p className="muted">{person.relationship}</p>
-        <div className="person-enrollment"><AudioLines size={17} /><span>{mode === "demo" ? "Demo enrollment · no real voiceprint" : person.enrollment === "enrolled" ? "Voice matching enabled here" : person.enrollment === "revoked" ? "Voice matching withdrawn" : "Matching off in this space"}</span></div>
+         <div className="person-enrollment"><AudioLines size={17} /><span>{mode === "demo" ? "Voice matching unavailable here" : person.enrollment === "enrolled" ? "Voice matching enabled here" : person.enrollment === "revoked" ? "Voice matching withdrawn" : "Matching off in this space"}</span></div>
         <span className="small muted">{count} linked {count === 1 ? "conversation" : "conversations"}</span>
       </article>;
     })}</div>

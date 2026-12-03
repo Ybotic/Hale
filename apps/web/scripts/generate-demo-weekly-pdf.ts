@@ -1,5 +1,5 @@
 import { writeFile } from "node:fs/promises";
-import { demoSpace, DEMO_TODAY } from "@hale/contracts/demo";
+import { demoCareRecords, demoSpace, DEMO_TODAY } from "@hale/contracts/demo";
 import { shiftDate } from "@hale/contracts/time";
 import { buildDemoWeeklyAiSummary, buildWeeklyConversationPdf } from "../src/lib/weekly-conversation-pdf";
 
@@ -10,6 +10,7 @@ const bytes = await buildWeeklyConversationPdf({
   people: demoSpace.people,
   conversations: demoSpace.conversations,
   memories: demoSpace.memories,
+  careRecords: demoCareRecords,
   fromDay,
   throughDay: DEMO_TODAY,
   limited: false,

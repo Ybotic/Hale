@@ -1,143 +1,215 @@
-import type { CareRecord, PatientSpace } from "./index";
+import type { CareRecord, Conversation, Memory, PatientSpace, TranscriptTurn } from "./index";
 import { PATIENT_CAPABILITIES } from "./index";
 
-// Entirely fictional. Fixed dates make the demo reproducible; never present as live data.
-export const DEMO_TODAY = "2026-10-15";
-function demoNessieCost(id: string, title: string, merchant: string, amount: number, date: string, status: string, sharedWithPatient: boolean): CareRecord {
+// All names, conversations, and health details are fictional showcase content.
+export const DEMO_TODAY = "2026-10-18";
+const TIMEZONE = "America/New_York";
+
+function at(date: string, time: string) {
+  return new Date(`${date}T${time}:00-04:00`).getTime();
+}
+
+function turn(id: string, speaker: string, personId: string, start: number, end: number, text: string): TranscriptTurn {
+  return { id, speaker, personId, start, end, text };
+}
+
+function conversation(
+  id: string,
+  title: string,
+  summary: string,
+  startedAt: string,
+  duration: number,
+  people: string[],
+  turns: TranscriptTurn[],
+): Conversation {
+  return { id, title, summary, startedAt, duration, people, turns, state: "ready", audioAvailable: false, synthetic: true };
+}
+
+function memory(
+  id: string,
+  kind: Memory["kind"],
+  title: string,
+  text: string,
+  localDate: string,
+  conversationId: string,
+  turnIds: string[],
+  people: string[],
+  plannedFor?: string,
+): Memory {
+  return { id, kind, title, text, localDate, conversationId, turnIds, people, ...(plannedFor ? { plannedFor } : {}) };
+}
+
+function record(value: Pick<CareRecord, "id" | "type" | "title" | "details"> & Partial<CareRecord>): CareRecord {
   return {
-    id, type: "care_cost", title, details: `${merchant} · fictional Nessie sandbox record`, scheduledAt: null, localDate: date,
-    amount, currency: "USD", source: "nessie_demo", recurrence: "none", reminderTimes: [], reminderDays: [],
-    reminderOffsets: [], remindersEnabled: false, timezone: "America/New_York", status, sharedWithPatient,
+    scheduledAt: null,
+    amount: null,
+    currency: "USD",
+    source: "demo",
+    recurrence: "none",
+    reminderTimes: [],
+    reminderDays: [],
+    reminderOffsets: [],
+    remindersEnabled: false,
+    timezone: TIMEZONE,
+    canDelete: true,
+    ...value,
   };
 }
 
+function demoNessieCost(id: string, title: string, merchant: string, amount: number, date: string, status: string, sharedWithPatient: boolean): CareRecord {
+  return record({
+    id, type: "care_cost", title, details: `${merchant} · recorded care expense`, scheduledAt: at(date, "12:00"), localDate: date,
+    amount, source: "nessie_demo", status, sharedWithPatient,
+  });
+}
+
 export const demoCareRecords: CareRecord[] = [
-  { id: "demo-ride-clinic", type: "ride", title: "Clinic ride", details: "Home to Cedar Grove Clinic · fictional route", scheduledAt: new Date("2026-10-21T09:30:00-04:00").getTime(), amount: 16.5, currency: "USD", source: "demo", recurrence: "none", reminderTimes: [], reminderDays: [], reminderOffsets: [], remindersEnabled: false, timezone: "America/New_York", canDelete: true },
-  { id: "demo-appointment-clinic", type: "appointment", title: "Primary care follow-up", details: "Cedar Grove Clinic · Dr. Lena Morgan", scheduledAt: new Date("2026-10-21T10:30:00-04:00").getTime(), amount: 0, currency: "USD", source: "demo", recurrence: "none", reminderTimes: [], reminderDays: [], reminderOffsets: [1440, 60], remindersEnabled: true, timezone: "America/New_York", canDelete: true },
-  { id: "demo-appointment-eye", type: "appointment", title: "Eye exam", details: "Oak Street Optometry · Grace will come along", scheduledAt: new Date("2026-10-27T14:00:00-04:00").getTime(), amount: 0, currency: "USD", source: "demo", recurrence: "none", reminderTimes: [], reminderDays: [], reminderOffsets: [1440, 60], remindersEnabled: true, timezone: "America/New_York", canDelete: true },
-  { id: "demo-medication-a", type: "medication", title: "Example medication A", details: "Fictional demo directions: one tablet in the morning.", scheduledAt: new Date("2026-10-15T08:00:00-04:00").getTime(), amount: null, currency: "USD", source: "demo", recurrence: "daily", reminderTimes: ["08:00"], reminderDays: [], reminderOffsets: [], remindersEnabled: true, timezone: "America/New_York", canDelete: true },
-  { id: "demo-medication-b", type: "medication", title: "Example vitamin", details: "Fictional demo note: keep with breakfast supplies.", scheduledAt: new Date("2026-10-15T08:00:00-04:00").getTime(), amount: null, currency: "USD", source: "demo", recurrence: "daily", reminderTimes: ["08:00"], reminderDays: [], reminderOffsets: [], remindersEnabled: false, timezone: "America/New_York", canDelete: true },
-  { id: "demo-care-cost-clinic", type: "care_cost", title: "Clinic copay", details: "Cedar Grove Clinic · fictional example", scheduledAt: new Date("2026-10-14T12:00:00-04:00").getTime(), amount: 35, currency: "USD", source: "demo", recurrence: "none", reminderTimes: [], reminderDays: [], reminderOffsets: [], remindersEnabled: false, timezone: "America/New_York", canDelete: true },
-  { id: "demo-care-cost-pharmacy", type: "care_cost", title: "Pharmacy purchase", details: "Neighborhood Pharmacy · fictional example", scheduledAt: new Date("2026-10-13T12:00:00-04:00").getTime(), amount: 18.5, currency: "USD", source: "demo", recurrence: "none", reminderTimes: [], reminderDays: [], reminderOffsets: [], remindersEnabled: false, timezone: "America/New_York", canDelete: true },
-  demoNessieCost("demo-bill-clinic", "Primary care copay", "Cedar Grove Clinic", 35, "2026-10-20", "upcoming", true),
-  demoNessieCost("demo-bill-eye", "Eye exam copay", "Oak Street Optometry", 45, "2026-10-27", "upcoming", false),
-  demoNessieCost("demo-bill-therapy", "Physical therapy visit", "Lakeside Therapy", 28, "2026-10-29", "upcoming", false),
-  demoNessieCost("demo-purchase-pharmacy", "Prescription copay", "Neighborhood Pharmacy", 18.5, "2026-10-14", "posted", true),
-  demoNessieCost("demo-purchase-groceries", "Groceries for the week", "Fresh Market", 46.2, "2026-10-13", "posted", false),
-  demoNessieCost("demo-purchase-parking", "Clinic parking", "Cedar Grove Clinic", 6, "2026-10-12", "posted", true),
-  demoNessieCost("demo-purchase-transit", "Community shuttle", "County Mobility", 12, "2026-10-11", "posted", false),
-  demoNessieCost("demo-transfer-family", "Family care contribution", "Grace Okafor", 50, "2026-10-10", "completed", false),
+  record({
+    id: "demo-appointment-primary-care", type: "appointment", title: "Primary-care visit · memory concerns",
+    details: "West Village Health Center · plan to discuss recent difficulty keeping track of plans and repeated questions. No diagnosis recorded.",
+    scheduledAt: at("2026-10-20", "10:30"),
+  }),
+  record({
+    id: "demo-appointment-follow-up", type: "appointment", title: "Follow-up check-in",
+    details: "West Village Health Center · follow-up to review questions and next steps with Chandler.",
+    scheduledAt: at("2026-10-27", "11:00"),
+  }),
+  record({
+    id: "demo-ride-primary-care", type: "ride", title: "Planned ride to primary care",
+    details: "Chandler's apartment → West Village Health Center · planned route, not booked.",
+    scheduledAt: at("2026-10-20", "10:00"), amount: 18,
+  }),
+  record({
+    id: "demo-medication-review", type: "medication", title: "Medication list review",
+    details: "Chandler plans to bring labeled containers for review with a clinician or pharmacist. Medication details are not confirmed.",
+    scheduledAt: at("2026-10-18", "09:00"),
+  }),
+  record({
+    id: "demo-medication-morning", type: "medication", title: "Morning medication",
+    details: "Recorded schedule: one tablet at 8:00 AM. Medication name and source are not listed; review the label with a clinician or pharmacist.",
+    scheduledAt: at("2026-10-18", "08:00"), recurrence: "daily", reminderTimes: ["08:00"],
+  }),
+  record({
+    id: "demo-supplement-note", type: "medication", title: "Supplement note · label not checked",
+    details: "Patient-reported note. Product label and dose have not been verified; this record does not recommend treatment.",
+    scheduledAt: at("2026-10-18", "09:05"),
+  }),
+  record({
+    id: "demo-care-cost-clinic", type: "care_cost", title: "Primary-care copay",
+    details: "West Village Health Center · recorded care expense",
+    scheduledAt: at("2026-10-16", "12:00"), amount: 30,
+  }),
+  record({
+    id: "demo-care-cost-pharmacy", type: "care_cost", title: "Pharmacy label check",
+    details: "West Village Pharmacy · recorded care expense",
+    scheduledAt: at("2026-10-16", "12:05"), amount: 7.5,
+  }),
+  demoNessieCost("demo-bill-primary-care", "Primary-care copay", "West Village Health Center", 30, "2026-10-20", "upcoming", true),
+  demoNessieCost("demo-bill-follow-up", "Follow-up visit copay", "West Village Health Center", 30, "2026-10-27", "upcoming", false),
+  demoNessieCost("demo-purchase-pharmacy", "Label check supplies", "West Village Pharmacy", 7.5, "2026-10-16", "posted", true),
+  demoNessieCost("demo-purchase-parking", "Clinic parking", "West Village Health Center", 8, "2026-10-16", "posted", true),
+  demoNessieCost("demo-purchase-transit", "Ride to the clinic", "Village Car Service", 18, "2026-10-16", "posted", false),
+  demoNessieCost("demo-transfer-family", "Family care contribution", "Monica Geller", 50, "2026-10-17", "completed", false),
 ];
 
 export const demoSpace: PatientSpace = {
-  id: "demo-margaret",
-  name: "Margaret Okafor",
-  timezone: "America/New_York",
+  id: "demo-chandler",
+  name: "Chandler Bing",
+  timezone: TIMEZONE,
   capabilities: PATIENT_CAPABILITIES,
   people: [
-    { id: "margaret", name: "Margaret Okafor", initials: "MO", relationship: "You · patient", enrollment: "enrolled", color: "green" },
-    { id: "grace", name: "Grace Okafor", initials: "GO", relationship: "Sister", enrollment: "enrolled", color: "blue" },
-    { id: "daniel", name: "Daniel Okafor", initials: "DO", relationship: "Son", enrollment: "enrolled", color: "sand" },
+    { id: "chandler", name: "Chandler Bing", initials: "CB", relationship: "You · patient", enrollment: "not_enrolled", color: "green" },
+    { id: "monica", name: "Monica Geller", initials: "MG", relationship: "Wife", enrollment: "not_enrolled", color: "blue" },
+    { id: "ross", name: "Ross Geller", initials: "RO", relationship: "Brother-in-law", enrollment: "not_enrolled", color: "sand" },
+    { id: "joey", name: "Joey Tribbiani", initials: "JT", relationship: "Best friend", enrollment: "not_enrolled", color: "blue" },
+    { id: "rachel", name: "Rachel Green", initials: "RA", relationship: "Friend", enrollment: "not_enrolled", color: "sand" },
+    { id: "phoebe", name: "Phoebe Buffay", initials: "PB", relationship: "Friend", enrollment: "not_enrolled", color: "green" },
   ],
   conversations: [
-    {
-      id: "garden-lunch", title: "Lunch, the garden & Sunday plans",
-      summary: "Margaret and Grace talked about lunch at the garden café, the tomato harvest, and bringing a photo album on Sunday.",
-      startedAt: "2026-10-15T16:15:00Z", duration: 864,
-      people: ["margaret", "grace"], state: "ready", audioAvailable: false, synthetic: true,
-      turns: [
-        { id: "lunch-1", speaker: "Margaret", personId: "margaret", start: 0, end: 12, text: "It was lovely having lunch at the garden café today. I think that little table by the window is my favorite." },
-        { id: "lunch-2", speaker: "Grace", personId: "grace", start: 14, end: 27, text: "Mine too. And the tomatoes you brought me look wonderful. Have you still got many in the garden?" },
-        { id: "lunch-3", speaker: "Margaret", personId: "margaret", start: 30, end: 44, text: "The tomatoes finally came in. I have more than I know what to do with. You must take another bag home." },
-        { id: "lunch-4", speaker: "Grace", personId: "grace", start: 47, end: 61, text: "I’ll bring the old photo album on Sunday. The one with our pictures from the coast. We can look through it together." },
-        { id: "lunch-5", speaker: "Margaret", personId: "margaret", start: 64, end: 76, text: "Oh, I would love that. I remember the blue house we stayed in. We always had breakfast on the steps." },
-        { id: "lunch-6", speaker: "Unknown speaker", start: 80, end: 86, text: "Would either of you like some more tea?", uncertain: true },
-        { id: "lunch-7", speaker: "Grace", personId: "grace", start: 89, end: 99, text: "Yes, please. And Margaret, I’ll give you a call before I come on Sunday." },
+    conversation(
+      "sunday-week-plan", "A plan for the week with Monica and Ross",
+      "Chandler and Monica set a primary-care appointment for Tuesday; Chandler says he has asked about the time more than once and wants to discuss recent memory concerns.",
+      "2026-10-18T15:00:00-04:00", 552, ["chandler", "monica", "ross"], [
+        turn("sunday-1", "Monica Geller", "monica", 0, 14, "I put your primary-care visit in the calendar for Tuesday at 10:30. I can come with you."),
+        turn("sunday-2", "Chandler Bing", "chandler", 18, 25, "What time is the appointment?"),
+        turn("sunday-3", "Ross Geller", "ross", 29, 41, "Tuesday at 10:30. I sent the details to your phone, too."),
+        turn("sunday-4", "Chandler Bing", "chandler", 45, 59, "Right. I've asked a couple of times this week, and it's starting to bother me."),
+        turn("sunday-5", "Monica Geller", "monica", 64, 77, "We can write down what you've noticed and ask the clinician together."),
+        turn("sunday-6", "Chandler Bing", "chandler", 81, 91, "That would help. I want to explain it in my own words."),
       ],
-    },
-    {
-      id: "morning-call", title: "A morning catch-up with Daniel",
-      summary: "Daniel mentioned a new book and a plan to visit on Saturday. Margaret shared that she had watered the garden.",
-      startedAt: "2026-10-15T13:10:00Z", duration: 372,
-      people: ["margaret", "daniel"], state: "ready", audioAvailable: false, synthetic: true,
-      turns: [
-        { id: "call-1", speaker: "Daniel", personId: "daniel", start: 0, end: 15, text: "Good morning, Mum. I found that book about the coast we were talking about. I’ll bring it over on Saturday." },
-        { id: "call-2", speaker: "Margaret", personId: "margaret", start: 18, end: 30, text: "That sounds lovely. I’ve just finished watering the garden. It’s such a beautiful morning." },
-        { id: "call-3", speaker: "Daniel", personId: "daniel", start: 34, end: 45, text: "I’m glad. I’ll call you again tomorrow. Enjoy your lunch with Grace." },
+    ),
+    conversation(
+      "saturday-game-night", "Game night plans with Joey",
+      "Joey reminds Chandler about a dinner plan. Chandler says he forgot they had discussed it and asks Joey to repeat the time.",
+      "2026-10-17T10:15:00-04:00", 408, ["chandler", "joey"], [
+        turn("saturday-1", "Joey Tribbiani", "joey", 0, 12, "You said you might come by after dinner. Should I save you a seat?"),
+        turn("saturday-2", "Chandler Bing", "chandler", 16, 27, "I forgot we'd talked about that. Remind me what time?"),
+        turn("saturday-3", "Joey Tribbiani", "joey", 31, 41, "Seven. I'll text you, too. No pressure."),
+        turn("saturday-4", "Chandler Bing", "chandler", 45, 59, "Thanks, Joe. I've had a couple of moments like that lately, so the text helps."),
       ],
-    },
-    {
-      id: "wednesday-walk", title: "A walk by the water",
-      summary: "Margaret told Grace about a walk by the lake and the ducks she saw. They discussed the weather.",
-      startedAt: "2026-10-14T19:30:00Z", duration: 486,
-      people: ["margaret", "grace"], state: "ready", audioAvailable: false, synthetic: true,
-      turns: [
-        { id: "walk-1", speaker: "Margaret", personId: "margaret", start: 0, end: 14, text: "I went for a walk by the lake this afternoon. The ducks were all gathered near the little bridge." },
-        { id: "walk-2", speaker: "Grace", personId: "grace", start: 17, end: 26, text: "That sounds peaceful. Was it warm enough for you?" },
-        { id: "walk-3", speaker: "Margaret", personId: "margaret", start: 29, end: 38, text: "It was just right with my cardigan. I sat on the bench for a little while." },
+    ),
+    conversation(
+      "friday-appointment-note", "Monica helps make an appointment note",
+      "Chandler asks the exact appointment-time question twice in one conversation and tells Monica he has had trouble holding on to recent plans.",
+      "2026-10-16T11:30:00-04:00", 486, ["chandler", "monica"], [
+        turn("friday-1", "Chandler Bing", "chandler", 0, 8, "What time is the appointment?"),
+        turn("friday-2", "Monica Geller", "monica", 12, 25, "Tuesday at 10:30, at West Village Health Center."),
+        turn("friday-3", "Chandler Bing", "chandler", 31, 39, "What time is the appointment?"),
+        turn("friday-4", "Monica Geller", "monica", 44, 58, "Tuesday at 10:30. You asked me a few minutes ago, too. I can put it in your phone."),
+        turn("friday-5", "Chandler Bing", "chandler", 63, 80, "Please. I've had a hard time holding on to plans lately. I'd like to ask the doctor about it."),
+        turn("friday-6", "Monica Geller", "monica", 85, 96, "Of course. We can bring a short note, and you can decide what you want to share."),
       ],
-    },
-    {
-      id: "tuesday-garden", title: "Tomatoes & old family recipes",
-      summary: "Margaret and Grace talked about their mother’s tomato soup and a harvest from the garden.",
-      startedAt: "2026-10-13T14:12:00Z", duration: 612,
-      people: ["margaret", "grace"], state: "ready", audioAvailable: false, synthetic: true,
-      turns: [
-        { id: "garden-1", speaker: "Margaret", personId: "margaret", start: 0, end: 16, text: "I used to make tomato soup with Mum every autumn. She always added a little basil from the windowsill." },
-        { id: "garden-2", speaker: "Grace", personId: "grace", start: 20, end: 31, text: "I remember. You told me you picked a whole basket of tomatoes this morning." },
+    ),
+    conversation(
+      "thursday-walk", "A walk and a story with Phoebe",
+      "Chandler loses his place while telling Phoebe a story and says that distractions have made it harder to keep his train of thought.",
+      "2026-10-15T16:30:00-04:00", 420, ["chandler", "phoebe"], [
+        turn("thursday-1", "Phoebe Buffay", "phoebe", 0, 12, "You were telling me about the movie, then paused. Want me to remind you where you were?"),
+        turn("thursday-2", "Chandler Bing", "chandler", 16, 27, "Yes, I lost my place for a moment. I think I was juggling too many things."),
+        turn("thursday-3", "Phoebe Buffay", "phoebe", 32, 43, "We can take it at your pace. I can jot down the part you wanted to remember."),
+        turn("thursday-4", "Chandler Bing", "chandler", 47, 60, "Thanks. I'll make a note and bring it up at my appointment."),
       ],
-    },
-    {
-      id: "monday-market", title: "A stop at the neighborhood market",
-      summary: "Margaret mentioned picking up oranges and tea. Grace offered to add them to the next grocery list.",
-      startedAt: "2026-10-12T14:40:00Z", duration: 308,
-      people: ["margaret", "grace"], state: "ready", audioAvailable: false, synthetic: true,
-      turns: [
-        { id: "market-1", speaker: "Margaret", personId: "margaret", start: 0, end: 13, text: "I picked up oranges and tea on the way home. The market was quiet this morning." },
-        { id: "market-2", speaker: "Grace", personId: "grace", start: 16, end: 28, text: "I can add those to the grocery list for next week." },
+    ),
+    conversation(
+      "wednesday-story", "Ross and the story Chandler lost",
+      "Chandler briefly loses his train of thought while talking with Ross; they agree to keep the conversation relaxed and note it for the upcoming visit.",
+      "2026-10-14T14:10:00-04:00", 366, ["chandler", "ross"], [
+        turn("wednesday-1", "Chandler Bing", "chandler", 0, 12, "I was going to tell you about the building meeting, but I lost my train of thought."),
+        turn("wednesday-2", "Ross Geller", "ross", 16, 27, "No rush. We can go back to it, or leave it for another time."),
+        turn("wednesday-3", "Chandler Bing", "chandler", 31, 45, "That has happened a few times when I've been distracted. I might write it down for the doctor."),
+        turn("wednesday-4", "Ross Geller", "ross", 49, 61, "I'll help you make a note if you want. You're the one who decides what goes in it."),
       ],
-    },
-    {
-      id: "sunday-photos", title: "Photos by the window",
-      summary: "Margaret set family photos by the window, and Grace discussed bringing the album on another visit.",
-      startedAt: "2026-10-11T15:15:00Z", duration: 264,
-      people: ["margaret", "grace"], state: "ready", audioAvailable: false, synthetic: true,
-      turns: [
-        { id: "photos-1", speaker: "Margaret", personId: "margaret", start: 0, end: 12, text: "I put the family photos by the window so we can look at them when you visit." },
-        { id: "photos-2", speaker: "Grace", personId: "grace", start: 15, end: 27, text: "I can bring the old album next Sunday. It will be nice to see everyone together." },
+    ),
+    conversation(
+      "tuesday-dinner-plan", "Dinner plans with Joey",
+      "Joey and Chandler confirm a dinner plan; Chandler asks Joey to repeat the time after losing track of their earlier conversation.",
+      "2026-10-13T18:45:00-04:00", 330, ["chandler", "joey"], [
+        turn("tuesday-1", "Joey Tribbiani", "joey", 0, 10, "Want to grab dinner tomorrow after I finish work?"),
+        turn("tuesday-2", "Chandler Bing", "chandler", 14, 22, "Tomorrow? What time were we thinking?"),
+        turn("tuesday-3", "Joey Tribbiani", "joey", 26, 36, "Around seven. I'll send you the address."),
+        turn("tuesday-4", "Chandler Bing", "chandler", 40, 52, "Great. Text me so I have it in one place."),
       ],
-    },
-    {
-      id: "saturday-walk", title: "Ducks near the footbridge",
-      summary: "Margaret described a shaded trail and seeing ducks near the footbridge during a walk.",
-      startedAt: "2026-10-10T13:05:00Z", duration: 296,
-      people: ["margaret", "daniel"], state: "ready", audioAvailable: false, synthetic: true,
-      turns: [
-        { id: "ducks-1", speaker: "Daniel", personId: "daniel", start: 0, end: 9, text: "How was the walk yesterday?" },
-        { id: "ducks-2", speaker: "Margaret", personId: "margaret", start: 12, end: 26, text: "The trail was shady, and I saw the ducks near the footbridge." },
+    ),
+    conversation(
+      "monday-brunch", "Brunch plans with Rachel",
+      "Rachel and Chandler make a Thursday brunch plan; Chandler asks for the time and chooses to save it in his phone.",
+      "2026-10-12T13:00:00-04:00", 360, ["chandler", "rachel"], [
+        turn("monday-1", "Rachel Green", "rachel", 0, 12, "I can meet you at Central Perk on Thursday before lunch."),
+        turn("monday-2", "Chandler Bing", "chandler", 16, 23, "What time is brunch again?"),
+        turn("monday-3", "Rachel Green", "rachel", 27, 37, "Noon on Thursday. I'll text you the details, too."),
+        turn("monday-4", "Chandler Bing", "chandler", 41, 53, "Thanks. I'll put a note in my phone so I can find it."),
       ],
-    },
-    {
-      id: "friday-seedlings", title: "Basil for the kitchen window",
-      summary: "Grace offered to bring basil seedlings, and Margaret said there was room by the kitchen window.",
-      startedAt: "2026-10-09T17:30:00Z", duration: 342,
-      people: ["margaret", "grace"], state: "ready", audioAvailable: false, synthetic: true,
-      turns: [
-        { id: "seedlings-1", speaker: "Grace", personId: "grace", start: 0, end: 11, text: "Would you like me to bring the basil seedlings when I come over?" },
-        { id: "seedlings-2", speaker: "Margaret", personId: "margaret", start: 14, end: 25, text: "Yes, there is room for them by the kitchen window." },
-      ],
-    },
+    ),
   ],
   memories: [
-    { id: "lunch-memory", kind: "reported_activity", title: "Lunch at the garden café", text: "Margaret said she enjoyed lunch at the garden café, at a table by the window.", localDate: "2026-10-15", conversationId: "garden-lunch", turnIds: ["lunch-1"], people: ["margaret", "grace"] },
-    { id: "album-memory", kind: "plan", title: "A photo album for Sunday", text: "Grace said she would bring the old family photo album on Sunday and call before visiting.", localDate: "2026-10-15", plannedFor: "2026-10-18", conversationId: "garden-lunch", turnIds: ["lunch-4", "lunch-7"], people: ["grace"] },
-    { id: "garden-memory", kind: "reported_activity", title: "A little time in the garden", text: "Margaret told Daniel she had finished watering the garden that morning.", localDate: "2026-10-15", conversationId: "morning-call", turnIds: ["call-2"], people: ["margaret", "daniel"] },
-    { id: "book-memory", kind: "plan", title: "Daniel’s Saturday visit", text: "Daniel said he would bring a book about the coast on Saturday.", localDate: "2026-10-15", plannedFor: "2026-10-17", conversationId: "morning-call", turnIds: ["call-1"], people: ["daniel"] },
-    { id: "walk-memory", kind: "reported_activity", title: "A walk by the lake", text: "Margaret told Grace she went for a walk by the lake and sat on a bench near the bridge.", localDate: "2026-10-14", conversationId: "wednesday-walk", turnIds: ["walk-1", "walk-3"], people: ["margaret", "grace"] },
-    { id: "recipe-memory", kind: "personal_fact", title: "Mum’s tomato soup", text: "Margaret recalled making tomato soup with her mother in autumn, with basil from the windowsill. This is a past recollection, not an activity recorded that day.", localDate: "2026-10-13", conversationId: "tuesday-garden", turnIds: ["garden-1"], people: ["margaret"] },
-    { id: "market-memory", kind: "reported_activity", title: "Oranges and tea", text: "Margaret said she picked up oranges and tea at the neighborhood market.", localDate: "2026-10-12", conversationId: "monday-market", turnIds: ["market-1"], people: ["margaret"] },
-    { id: "photos-memory", kind: "plan", title: "Look through the photo album", text: "Grace said she could bring the old family album on her next Sunday visit.", localDate: "2026-10-11", plannedFor: "2026-10-18", conversationId: "sunday-photos", turnIds: ["photos-2"], people: ["grace"] },
-    { id: "ducks-memory", kind: "reported_activity", title: "Ducks near the footbridge", text: "Margaret described seeing ducks near the footbridge during a walk.", localDate: "2026-10-10", conversationId: "saturday-walk", turnIds: ["ducks-2"], people: ["margaret", "daniel"] },
-    { id: "seedlings-memory", kind: "plan", title: "Basil seedlings", text: "Grace offered to bring basil seedlings for the kitchen window.", localDate: "2026-10-09", plannedFor: "2026-10-15", conversationId: "friday-seedlings", turnIds: ["seedlings-1", "seedlings-2"], people: ["grace", "margaret"] },
+    memory("memory-appointment-note", "plan", "Bring a note to Tuesday's appointment", "Chandler plans to describe the recent difficulty keeping track of plans and repeated questions in his own words. No diagnosis is recorded.", "2026-10-18", "sunday-week-plan", ["sunday-4", "sunday-5", "sunday-6"], ["chandler", "monica"], "2026-10-20"),
+    memory("memory-monica-visit", "plan", "Monica will come along", "Monica offered to accompany Chandler to the Tuesday primary-care visit; he agreed.", "2026-10-18", "sunday-week-plan", ["sunday-1", "sunday-5"], ["monica", "chandler"], "2026-10-20"),
+    memory("memory-repeat-appointment", "reported_activity", "Asked about the appointment time more than once", "The Friday conversation contains the same exact appointment-time question twice. This records the wording, not its cause.", "2026-10-16", "friday-appointment-note", ["friday-1", "friday-3", "friday-5"], ["chandler", "monica"]),
+    memory("memory-appointment-time", "personal_fact", "Primary-care appointment Tuesday at 10:30", "Monica and Chandler confirmed a Tuesday 10:30 appointment at West Village Health Center.", "2026-10-16", "friday-appointment-note", ["friday-2", "friday-4"], ["chandler", "monica"]),
+    memory("memory-game-night", "reported_activity", "Forgot a game-night plan", "Chandler said he had forgotten that he and Joey discussed Saturday evening plans; Joey offered to text the details.", "2026-10-17", "saturday-game-night", ["saturday-1", "saturday-2", "saturday-3"], ["chandler", "joey"]),
+    memory("memory-story-pause", "reported_activity", "Lost his place in a story", "Chandler told Phoebe he had briefly lost his place while telling a story and wanted to make a note for the upcoming visit.", "2026-10-15", "thursday-walk", ["thursday-1", "thursday-2", "thursday-4"], ["chandler", "phoebe"]),
+    memory("memory-lost-train", "reported_activity", "Lost his train of thought with Ross", "Chandler told Ross he had lost his train of thought while discussing a building meeting.", "2026-10-14", "wednesday-story", ["wednesday-1", "wednesday-3"], ["chandler", "ross"]),
+    memory("memory-phone-notes", "personal_fact", "Phone notes help keep plans together", "Chandler said it helps to save plans in one place and asked friends to text appointment and dinner details.", "2026-10-13", "tuesday-dinner-plan", ["tuesday-2", "tuesday-4"], ["chandler", "joey"]),
+    memory("memory-brunch", "plan", "Brunch with Rachel on Thursday", "Rachel and Chandler planned to meet at Central Perk at noon on Thursday.", "2026-10-12", "monday-brunch", ["monday-1", "monday-3", "monday-4"], ["chandler", "rachel"], "2026-10-15"),
   ],
 };

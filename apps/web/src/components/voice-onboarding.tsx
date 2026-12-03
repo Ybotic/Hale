@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
-import { ArrowLeft, ArrowRight, AudioLines, Check, CheckCircle2, FlaskConical, Headphones, LoaderCircle, Mic, RotateCcw, ShieldCheck, Square, Trash2, Volume2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, AudioLines, Check, CheckCircle2, Headphones, LoaderCircle, Mic, RotateCcw, ShieldCheck, Square, Trash2, Volume2 } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { VOICE_MIN_SECONDS, VOICE_TARGET_SECONDS } from "@hale/contracts/voice";
 import { type FamilyProfile } from "@/lib/api";
@@ -32,7 +32,7 @@ function VoiceFlow({ demo = false, configured, configurationMessage, patientSpac
   const capture = useSyncExternalStore(recorder.subscribe, recorder.getSnapshot, recorder.getSnapshot);
   useEffect(() => recorder.attach(), [recorder]);
   const [introduced, setIntroduced] = useState(false);
-  const [name, setName] = useState(profile?.name ?? (demo ? "Daniel Okafor" : ""));
+  const [name, setName] = useState(profile?.name ?? (demo ? "Monica Geller" : ""));
   const [relationship, setRelationship] = useState(profile?.relationship ?? "");
   const [consent, setConsent] = useState(false);
   const [onlyMe, setOnlyMe] = useState(false);
@@ -59,22 +59,22 @@ function VoiceFlow({ demo = false, configured, configurationMessage, patientSpac
       <span className="voice-complete-icon"><CheckCircle2 size={31} strokeWidth={1.5} /></span>
       <p className="eyebrow">A little more connected</p>
       <h1>{skipped ? <>Your voice.<br /><span>Your choice.</span></> : <>A familiar voice.<br /><span>A lovely beginning.</span></>}</h1>
-      <p>{skipped ? "Voice setup is optional. You can come back here whenever you’re ready." : demo ? "You’ve tried the voice-setup experience. Your sample has been discarded. No account or voiceprint was created." : "Your voiceprint has been created and saved privately. Your original sample has been removed from Hale’s storage."}</p>
+      <p>{skipped ? "Voice setup is optional. You can come back here whenever you’re ready." : demo ? "Your recording has been cleared. No voice profile was created." : "Your voiceprint has been created and saved privately. Your original sample has been removed from Hale’s storage."}</p>
        <div className="voice-next-note"><ShieldCheck size={20} /><p>{demo
-         ? "Next, explore a fictional family space with synthetic memories."
+          ? "Continue to your family space and explore saved memories."
          : skipped
            ? "No voiceprint was created. You can enroll later; matching stays off until you separately opt in for a patient space."
            : patientSpaceNames.length
              ? `Your voice profile is linked to ${patientSpaceNames.join(", ")}. Open Settings → Family voice profiles to opt into matching separately for each space.`
              : "Your voiceprint is saved privately to your account, but it is not linked to a patient space yet. Ask a patient-space owner to invite this verified email, then accept the invite to link your profile."}</p></div>
-       <Button asChild variant="primary" size="lg" className="auth-submit"><Link href="/family/overview">{demo ? "Return to workspace" : "Continue to my account"}<ArrowRight aria-hidden /></Link></Button>
+        <Button asChild variant="primary" size="lg" className="auth-submit"><Link href="/family/overview">{demo ? "Return to workspace" : "Continue to my account"}<ArrowRight aria-hidden /></Link></Button>
        {skipped ? <Button variant="ghost" className="voice-secondary" onClick={() => { setDemoDone(undefined); setReopen(true); }}>Set up my voice<Mic aria-hidden /></Button> : !demo && <Button variant="ghost" className="voice-secondary voice-remove" disabled={busy} onClick={() => void run(async () => { await onRevoke?.(); setConsent(false); setReopen(true); })}><Trash2 aria-hidden />Delete my voice profile &amp; withdraw consent</Button>}
       {error && <p className="error-text" role="alert">{error}</p>}
     </div> : <>
       <div className="auth-intro voice-intro"><p className="eyebrow">{hasProfile ? "A voice they know. A connection that stays." : "First, a little introduction"}</p><h1>{hasProfile ? <>Let’s put a voice<br /><span>to your name.</span></> : <>Every circle starts<br /><span>with someone like you.</span></>}</h1><p>{hasProfile ? "A short sample can help Hale recognize your voice in future conversations. It’s optional, and it’s never used to log you in." : "Tell us who you are. This creates your own family profile, not access to someone else’s memories."}</p></div>
-      {demo && <div className="auth-demo-note"><FlaskConical size={17} /><p><strong>Local preview only.</strong> Recording uses your microphone, but nothing is uploaded or saved after you leave.</p></div>}
+       {demo && <div className="auth-demo-note"><ShieldCheck size={17} /><p><strong>On-device setup.</strong> Your recording stays on this device and is discarded when you leave. No voice profile is created.</p></div>}
       {!hasProfile ? <form className="auth-form" onSubmit={(event) => { event.preventDefault(); void run(async () => { await onIntroduce?.(name, relationship); setIntroduced(true); }); }}>
-        <label>Your full name<input value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" minLength={2} maxLength={100} required disabled={!hydrated || busy} placeholder="e.g. Daniel Okafor" /></label>
+        <label>Your full name<input value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" minLength={2} maxLength={100} required disabled={!hydrated || busy} placeholder="e.g. Monica Geller" /></label>
         <label>Your relationship<select value={relationship} disabled={!hydrated || busy} onChange={(event) => setRelationship(event.target.value)} required><option value="" disabled>How are you connected?</option>{["Son", "Daughter", "Partner", "Parent", "Sibling", "Friend", "Other family member", "Trusted supporter"].map((label) => <option key={label}>{label}</option>)}</select></label>
         <Button variant="primary" size="lg" className="auth-submit" disabled={!hydrated || busy || name.trim().length < 2}>{busy ? "Saving…" : "Continue to voice setup"}<ArrowRight aria-hidden /></Button>
        </form> : pending ? <div className="voice-processing" role="status"><LoaderCircle className="voice-spinner" size={30} /><h2>Getting to know your voice.</h2><p>An external voice service is processing your sample. You can leave this page; processing continues securely.</p><Button asChild variant="secondary"><Link href="/family/overview">Continue to my account<ArrowRight aria-hidden /></Link></Button><Button variant="ghost" className="voice-remove" disabled={busy} onClick={() => void run(async () => { await onRevoke?.(); setConsent(false); })}><Trash2 aria-hidden />Cancel enrollment &amp; delete my sample</Button></div> : <>
@@ -89,12 +89,12 @@ function VoiceFlow({ demo = false, configured, configurationMessage, patientSpac
           <p className="voice-capture-message" role={capture.phase === "failed" ? "alert" : "status"}>{capture.message || "Record 10–25 seconds. We’ll stop automatically at 25 seconds."}</p>
           {capture.sample && <audio aria-label="Listen to your voice sample" src={capture.sample.url} controls preload="metadata" />}
         </div>
-         <SwitchField id="voice-sample-consent" className="voice-consent-toggle" checked={consent} disabled={capturing || busy} onCheckedChange={(next) => { setConsent(next); if (!next) discard(); }} label={demo ? "I agree to record my voice for this local preview" : "I consent to sending my sample to an external voice service and storing a voiceprint until I delete it"} description={demo ? "No biometric profile will be created." : "The sample is removed after processing or within about 75 minutes if processing stalls. Processing output expires after 24 hours. Matching requires a separate opt-in for each patient space."} />
+          <SwitchField id="voice-sample-consent" className="voice-consent-toggle" checked={consent} disabled={capturing || busy} onCheckedChange={(next) => { setConsent(next); if (!next) discard(); }} label={demo ? "I agree to record my voice for this step" : "I consent to sending my sample to an external voice service and storing a voiceprint until I delete it"} description={demo ? "The sample remains on this device and no voice profile is created." : "The sample is removed after processing or within about 75 minutes if processing stalls. Processing output expires after 24 hours. Matching requires a separate opt-in for each patient space."} />
           {capture.sample && <SwitchField id="voice-sample-confirm" className="voice-consent-toggle" checked={onlyMe} disabled={busy} onCheckedChange={setOnlyMe} label="I listened back to my sample" description="This sample contains only my voice, and I can hear it clearly." />}
         <div className="voice-actions">
           {recording ? <Button variant="destructive" size="lg" className="auth-submit" onClick={recorder.stop}><Square aria-hidden fill="currentColor" />Stop recording{capture.elapsed < VOICE_MIN_SECONDS && " (10 sec minimum)"}</Button> : capture.sample ? <>
             <Button variant="secondary" disabled={busy} onClick={discard}><RotateCcw aria-hidden />Retake</Button>
-            <Button variant="primary" disabled={busy || !consent || !onlyMe || (!demo && !configured)} onClick={() => void run(async () => { if (!capture.sample) return; if (demo) { discard(); setDemoDone("sample"); } else { await onUpload?.(capture.sample); discard(); } })}>{busy ? "Sending…" : <>{demo ? "Finish voice preview" : "Create my voice profile"}<Check aria-hidden /></>}</Button>
+            <Button variant="primary" disabled={busy || !consent || !onlyMe || (!demo && !configured)} onClick={() => void run(async () => { if (!capture.sample) return; if (demo) { discard(); setDemoDone("sample"); } else { await onUpload?.(capture.sample); discard(); } })}>{busy ? "Sending…" : <>{demo ? "Finish setup" : "Create my voice profile"}<Check aria-hidden /></>}</Button>
           </> : <Button variant="primary" size="lg" className="auth-submit" disabled={!consent || capturing || busy || (!demo && !configured)} onClick={() => { setOnlyMe(false); void recorder.start(); }}><Mic aria-hidden />{capture.phase === "starting" ? "Opening microphone…" : capture.phase === "converting" ? "Preparing sample…" : capture.phase === "failed" ? "Try recording again" : "Start recording"}</Button>}
         </div>
         <Button variant="ghost" className="voice-secondary" disabled={capturing || busy} onClick={() => void run(async () => { discard(); await onSkip?.(); if (demo) setDemoDone("skipped"); setReopen(false); })}>I’ll do this later<ArrowRight aria-hidden /></Button>

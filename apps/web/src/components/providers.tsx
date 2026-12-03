@@ -46,10 +46,10 @@ function DemoProvider({ children }: { children: ReactNode }) {
     selectPatient: () => {},
     deleteConversation: async (id) => setSpace((current) => ({ ...current, conversations: current.conversations.filter((item) => item.id !== id), memories: current.memories.filter((item) => item.conversationId !== id) })),
     resetDemo: () => { setSpace(demoSpace); setCareRecords(demoCareRecords); },
-    account: <Link href="/login" className="avatar avatar-ink" aria-label="Account and sign in" title="Fictional family member · Daniel Okafor">DO</Link>,
+    account: <Link href="/login" className="avatar avatar-ink" aria-label="Account and sign in" title="Monica Geller · family profile">MG</Link>,
     beginSession: async () => crypto.randomUUID(),
     setSessionState: async () => {},
-    uploadSegment: async () => { throw new Error("Demo recordings stay on this device. Uploads are available in live mode."); },
+    uploadSegment: async () => { throw new Error("This recording stays on this device and is not uploaded or transcribed."); },
   }}>{children}</WorkspaceContext.Provider>;
 }
 
@@ -112,7 +112,7 @@ function Onboarding({ onCreated }: { onCreated: () => void }) {
       catch { setError("We couldn’t create your space. Check your details and try again."); }
       finally { setBusy(false); }
     }}>
-      <label>Your display name<input name="name" required minLength={2} maxLength={100} placeholder="e.g. Margaret Okafor" /></label>
+      <label>Your display name<input name="name" required minLength={2} maxLength={100} placeholder="e.g. Chandler Bing" /></label>
       <label>Your timezone<input name="timezone" required defaultValue={Intl.DateTimeFormat().resolvedOptions().timeZone} /></label>
       <div className="notice"><ShieldCheck size={20} /><p>Raw audio is kept for up to seven days. Transcripts and saved memories remain until you delete them. Voice messages and speaker matching may send selected audio to external services after separate consent. Cloud processing is not end-to-end encrypted.</p></div>
       <SwitchField id="patient-onboarding-recording-consent" name="consent" required label="Accept the recording terms for this space" description="I will only record conversations when everyone taking part has agreed." />
@@ -132,7 +132,7 @@ function configuredLiveApp() {
 const liveConfigured = configuredLiveApp();
 export function AppProviders({ children }: { children: ReactNode }) {
   if (appMode === "demo") return <DemoProvider>{children}</DemoProvider>;
-  if (appMode === "invalid") return <Gate title="Hale needs an account setup choice." description="Choose the demo workspace or connect your private account to continue." />;
+  if (appMode === "invalid") return <Gate title="Hale needs an account setup choice." description="Choose a workspace configuration or connect your private account to continue." />;
   if (!liveConfigured) return <Gate title="Your private space isn’t available yet." description="Hale couldn’t connect to your account and memory space. Try again later." />;
   return <ClerkProvider signInUrl="/login" signUpUrl="/signup" signInFallbackRedirectUrl="/family/overview" signUpFallbackRedirectUrl="/signup/voice">{children}</ClerkProvider>;
 }

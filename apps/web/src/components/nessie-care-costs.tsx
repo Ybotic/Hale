@@ -38,17 +38,16 @@ type SharedLedger = { configured: boolean; items: NessieCost[] };
 type TransferResult = { status: "succeeded" | "failed" | "needs_review" | "pending"; message?: string; providerTransferId?: string | null };
 
 const DEMO_COSTS: NessieCost[] = [
-  { id: "demo-bill-clinic", type: "bill", label: "Primary care copay", merchant: "Cedar Grove Clinic · fictional", amount: 35, currency: "USD", date: "2026-10-20", status: "upcoming" },
-  { id: "demo-bill-eye", type: "bill", label: "Eye exam copay", merchant: "Oak Street Optometry · fictional", amount: 45, currency: "USD", date: "2026-10-27", status: "upcoming" },
-  { id: "demo-bill-therapy", type: "bill", label: "Physical therapy visit", merchant: "Lakeside Therapy · fictional", amount: 28, currency: "USD", date: "2026-10-29", status: "upcoming" },
-  { id: "demo-purchase-pharmacy", type: "purchase", label: "Prescription copay", merchant: "Neighborhood Pharmacy · fictional", amount: 18.5, currency: "USD", date: "2026-10-14", status: "posted" },
-  { id: "demo-purchase-groceries", type: "purchase", label: "Groceries for the week", merchant: "Fresh Market · fictional", amount: 46.2, currency: "USD", date: "2026-10-13", status: "posted" },
-  { id: "demo-purchase-parking", type: "purchase", label: "Clinic parking", merchant: "Cedar Grove Clinic · fictional", amount: 6, currency: "USD", date: "2026-10-12", status: "posted" },
-  { id: "demo-purchase-transit", type: "purchase", label: "Community shuttle", merchant: "County Mobility · fictional", amount: 12, currency: "USD", date: "2026-10-11", status: "posted" },
-  { id: "demo-transfer-family", type: "transfer", label: "Family care contribution", merchant: "Grace Okafor · fictional", amount: 50, currency: "USD", date: "2026-10-10", status: "completed" },
+  { id: "demo-bill-clinic", type: "bill", label: "Primary-care copay", merchant: "West Village Health Center", amount: 30, currency: "USD", date: "2026-10-20", status: "upcoming" },
+  { id: "demo-bill-followup", type: "bill", label: "Follow-up visit copay", merchant: "West Village Health Center", amount: 30, currency: "USD", date: "2026-10-27", status: "upcoming" },
+  { id: "demo-bill-pharmacy", type: "bill", label: "Medication label review", merchant: "West Village Pharmacy", amount: 7.5, currency: "USD", date: "2026-10-20", status: "upcoming" },
+  { id: "demo-purchase-pharmacy", type: "purchase", label: "Label-check supplies", merchant: "West Village Pharmacy", amount: 7.5, currency: "USD", date: "2026-10-16", status: "posted" },
+  { id: "demo-purchase-parking", type: "purchase", label: "Clinic parking", merchant: "West Village Health Center", amount: 8, currency: "USD", date: "2026-10-16", status: "posted" },
+  { id: "demo-purchase-transit", type: "purchase", label: "Ride to the clinic", merchant: "Village Car Service", amount: 18, currency: "USD", date: "2026-10-16", status: "posted" },
+  { id: "demo-transfer-family", type: "transfer", label: "Family care contribution", merchant: "Monica Geller", amount: 50, currency: "USD", date: "2026-10-17", status: "completed" },
 ];
 const DEMO_SHARED_COST_IDS = new Set(["demo-bill-clinic", "demo-purchase-pharmacy", "demo-purchase-parking"]);
-const DEMO_ACCOUNT = { nickname: "Okafor Family Checking", type: "Checking account", suffix: "2048", balance: 2_438.17 };
+const DEMO_ACCOUNT = { nickname: "Bing Family Checking", type: "Checking account", suffix: "2811", balance: 2_438.17 };
 
 function money(amount: number, currency: string) {
   try { return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount); }
@@ -83,14 +82,14 @@ function NessieDemoCosts({ patient }: { patient: boolean }) {
   const paidThisWeek = DEMO_COSTS.filter((item) => item.type === "purchase" && item.status === "posted").reduce((total, item) => total + item.amount, 0);
   const upcomingTotal = DEMO_COSTS.filter((item) => item.type === "bill" && item.status === "upcoming").reduce((total, item) => total + item.amount, 0);
   return <section className="nessie-panel">
-    <div className="care-section-heading"><span className="feature-icon"><Banknote size={22} /></span><div><h2>{patient ? "Shared care costs." : "Care costs, together."}</h2><p>{patient ? "Family-shared expenses and upcoming bills." : "Account balance, recent transactions, and upcoming bills."}</p></div><span className="neutral-pill">Demo account</span></div>
-    {!patient && <>
-      <div className="nessie-balance-card"><div><span className="eyebrow">Fictional checking account</span><strong>{DEMO_ACCOUNT.nickname}</strong><span>{DEMO_ACCOUNT.type} · ending {DEMO_ACCOUNT.suffix}</span></div><div className="nessie-balance"><span className="eyebrow">Available balance</span><strong>{money(DEMO_ACCOUNT.balance, "USD")}</strong></div></div>
+     <div className="care-section-heading"><span className="feature-icon"><Banknote size={22} /></span><div><h2>{patient ? "Shared care costs." : "Care costs, together."}</h2><p>{patient ? "Family-shared expenses and upcoming bills." : "Account balance, recent transactions, and upcoming bills."}</p></div><span className="neutral-pill">Family account</span></div>
+     {!patient && <>
+       <div className="nessie-balance-card"><div><span className="eyebrow">Checking account</span><strong>{DEMO_ACCOUNT.nickname}</strong><span>{DEMO_ACCOUNT.type} · ending {DEMO_ACCOUNT.suffix}</span></div><div className="nessie-balance"><span className="eyebrow">Available balance</span><strong>{money(DEMO_ACCOUNT.balance, "USD")}</strong></div></div>
       <div className="nessie-demo-metrics"><div><span className="eyebrow">Purchases this week</span><strong>{money(paidThisWeek, "USD")}</strong></div><div><span className="eyebrow">Upcoming bills</span><strong>{money(upcomingTotal, "USD")}</strong></div><div><span className="eyebrow">Recent activity</span><strong>{DEMO_COSTS.length}</strong></div></div>
     </>}
-    <p className="eyebrow nessie-subheading">{patient ? "Shared demo expenses" : "Recent transactions & upcoming bills"}</p>
+    <p className="eyebrow nessie-subheading">{patient ? "Shared expenses" : "Recent transactions & upcoming bills"}</p>
     <div className="nessie-cost-list">{visibleCosts.map((item) => <CostRow item={item} key={item.id} />)}</div>
-    <PrivacyNote>Fictional demo account and transactions. This sample does not connect to a bank or move money.</PrivacyNote>
+    <PrivacyNote>Transactions shown here are read-only. No payment or transfer is initiated.</PrivacyNote>
   </section>;
 }
 
